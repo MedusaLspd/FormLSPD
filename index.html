@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>فرم درخواست عضویت در LSPD - سرور Medusa</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vazirmatn@latest/font-face.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #1E88E5;
+      --primary-dark: #0D47A1;
+      --secondary: #FF5722;
+      --secondary-dark: #D84315;
+      --dark: #0A1931;
+      --darker: #071426;
+      --light: #F5F5F5;
+      --gray: #444;
+      --light-gray: #777;
+      --success: #4CAF50;
+      --warning: #FF9800;
+      --error: #F44336;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      --shadow-light: 0 5px 15px rgba(0, 0, 0, 0.1);
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --gradient: linear-gradient(135deg, #1E88E5 0%, #0D47A1 100%);
+      --gradient-secondary: linear-gradient(135deg, #FF5722 0%, #D84315 100%);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Vazirmatn, Tahoma, sans-serif;
+      background: linear-gradient(135deg, #0A1931 0%, #152642 100%);
+      color: var(--light);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+      line-height: 1.6;
+      transition: var(--transition);
+      background-image: url('https://images.unsplash.com/photo-1545987796-200677ee1011?q=80&w=2070');
+      background-size: cover;
+      background-attachment: fixed;
+      background-blend-mode: overlay;
+      background-color: rgba(10, 25, 49, 0.9);
+    }
+
+    body.light-mode {
+      background: linear-gradient(135deg, #e0e0e0 0%, #c0c0c0 100%);
+      background-image: url('https://images.unsplash.com/photo-1545987796-200677ee1011?q=80&w=2070');
+      background-size: cover;
+      background-attachment: fixed;
+      background-blend-mode: overlay;
+      background-color: rgba(240, 240, 240, 0.9);
+      color: #333;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    /* هدر و ناوبری */
+    .theme-toggle {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      background: rgba(30, 30, 30, 0.9);
+      color: var(--primary);
+      border: 2px solid var(--primary);
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.5rem;
+      z-index: 100;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+
+    .theme-toggle:hover {
+      transform: rotate(30deg);
+      background: var(--primary);
+      color: white;
+    }
+
+    .light-mode .theme-toggle {
+      background: rgba(240, 240, 240, 0.9);
+      color: var(--primary-dark);
+      border-color: var(--primary-dark);
+    }
+
+    .light-mode .theme-toggle:hover {
+      background: var(--primary-dark);
+      color: white;
+    }
+
+    /* کانتنت اصلی */
+    .form-box {
+      background: rgba(15, 25, 45, 0.92);
+      backdrop-filter: blur(20px);
+      border-radius: var(--radius);
+      padding: 2.5rem;
+      box-shadow: var(--shadow);
+      border: 2px solid rgba(30, 136, 229, 0.2);
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .light-mode .form-box {
+      background: rgba(255, 255, 255, 0.95);
+      border: 2px solid rgba(30, 136, 229, 0.3);
+    }
+
+    .form-box::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 100px;
+      height: 100px;
+      background: var(--gradient);
+      opacity: 0.1;
+      border-radius: 0 0 0 100px;
+      z-index: 0;
+    }
+
+    .form-box::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 150px;
+      height: 150px;
+      background: var(--gradient-secondary);
+      opacity: 0.05;
+      border-radius: 0 100px 0 0;
+      z-index: 0;
+    }
+
+    .form-box:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      border-color: rgba(30, 136, 229, 0.4);
+    }
+
+    /* هدر فرم */
+    .header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .logo-container {
+      position: relative;
+      width: 100px;
+      height: 100px;
+    }
+
+    .logo {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, rgba(30, 136, 229, 0.2) 0%, rgba(13, 71, 161, 0.3) 100%);
+      border: 3px solid var(--primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.8rem;
+      color: var(--primary);
+      box-shadow: 0 0 30px rgba(30, 136, 229, 0.3);
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .logo::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.1) 50%, transparent 70%);
+      animation: shine 3s infinite linear;
+    }
+
+    @keyframes shine {
+      0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+      100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+    }
+
+    .light-mode .logo {
+      background: linear-gradient(135deg, rgba(30, 136, 229, 0.3) 0%, rgba(13, 71, 161, 0.4) 100%);
+      border: 3px solid var(--primary-dark);
+      box-shadow: 0 0 30px rgba(30, 136, 229, 0.4);
+    }
+
+    .badge {
+      position: absolute;
+      top: -5px;
+      left: -5px;
+      background: var(--gradient-secondary);
+      color: white;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: bold;
+      box-shadow: 0 3px 10px rgba(255, 87, 34, 0.5);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    h1 {
+      color: var(--primary);
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+      text-shadow: 0 2px 10px rgba(30, 136, 229, 0.3);
+      position: relative;
+      display: inline-block;
+    }
+
+    h1::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      right: 0;
+      width: 100%;
+      height: 4px;
+      background: var(--gradient);
+      border-radius: 2px;
+    }
+
+    .light-mode h1 {
+      color: var(--primary-dark);
+      text-shadow: 0 2px 10px rgba(30, 136, 229, 0.2);
+    }
+
+    .subtitle {
+      color: var(--light-gray);
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .light-mode .subtitle {
+      color: #666;
+    }
+
+    h2 {
+      color: var(--light);
+      font-size: 1.8rem;
+      margin-bottom: 2rem;
+      position: relative;
+      display: inline-block;
+      padding-bottom: 10px;
+    }
+
+    .light-mode h2 {
+      color: #333;
+    }
+
+    h2::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 60%;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary), transparent);
+      border-radius: 3px;
+    }
+
+    /* گروه‌بندی فیلدها */
+    .form-section {
+      background: rgba(30, 40, 60, 0.4);
+      border-radius: var(--radius-sm);
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      border-left: 4px solid var(--primary);
+      transition: var(--transition);
+      position: relative;
+      z-index: 1;
+    }
+
+    .form-section:hover {
+      background: rgba(30, 40, 60, 0.6);
+      transform: translateX(-5px);
+    }
+
+    .light-mode .form-section {
+      background: rgba(240, 245, 255, 0.8);
+    }
+
+    .light-mode .form-section:hover {
+      background: rgba(240, 245, 255, 1);
+    }
+
+    .section-title {
+      color: var(--primary);
+      font-size: 1.4rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .light-mode .section-title {
+      color: var(--primary-dark);
+    }
+
+    .section-title i {
+      font-size: 1.2rem;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .row {
+        grid-template-columns: 1fr;
+      }
+      .form-box {
+        padding: 1.5rem;
+      }
+    }
+
+    /* استایل‌های فرم */
+    .form-group {
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: var(--primary);
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .light-mode label {
+      color: var(--primary-dark);
+    }
+
+    .required::after {
+      content: " *";
+      color: var(--error);
+      font-size: 1.2rem;
+    }
+
+    .input-with-icon {
+      position: relative;
+    }
+
+    .input-with-icon i {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--primary);
+      font-size: 1.2rem;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 0.9rem 1.2rem;
+      border-radius: var(--radius-sm);
+      border: 2px solid rgba(30, 136, 229, 0.3);
+      background: rgba(20, 30, 50, 0.8);
+      color: var(--light);
+      font-family: inherit;
+      font-size: 1rem;
+      transition: var(--transition);
+      padding-left: 45px;
+    }
+
+    .light-mode input, 
+    .light-mode select, 
+    .light-mode textarea {
+      background: rgba(255, 255, 255, 0.95);
+      color: #333;
+      border: 2px solid rgba(30, 136, 229, 0.2);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 136, 229, 0.2);
+      background: rgba(25, 35, 55, 0.9);
+    }
+
+    .light-mode input:focus, 
+    .light-mode select:focus, 
+    .light-mode textarea:focus {
+      border-color: var(--primary-dark);
+      box-shadow: 0 0 0 3px rgba(30, 136, 229, 0.3);
+      background: white;
+    }
+
+    textarea {
+      min-height: 140px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .character-count {
+      text-align: left;
+      font-size: 0.85rem;
+      color: var(--light-gray);
+      margin-top: 0.3rem;
+    }
+
+    .light-mode .character-count {
+      color: #666;
+    }
+
+    /* اطلاعات کمکی */
+    .info-text {
+      font-size: 0.85rem;
+      color: var(--light-gray);
+      margin-top: 0.5rem;
+      padding: 0.8rem;
+      background: rgba(30, 136, 229, 0.1);
+      border-radius: var(--radius-sm);
+      border-right: 3px solid var(--primary);
+    }
+
+    .light-mode .info-text {
+      color: #666;
+      background: rgba(30, 136, 229, 0.08);
+    }
+
+    .info-text a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .light-mode .info-text a {
+      color: var(--primary-dark);
+    }
+
+    .info-text a:hover {
+      text-decoration: underline;
+    }
+
+    /* گزینه‌های رادیویی و چک‌باکس */
+    .options-group {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .option-item {
+      background: rgba(30, 40, 60, 0.5);
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      cursor: pointer;
+      transition: var(--transition);
+      border: 2px solid transparent;
+    }
+
+    .option-item:hover {
+      background: rgba(30, 136, 229, 0.1);
+      border-color: rgba(30, 136, 229, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .light-mode .option-item {
+      background: rgba(240, 245, 255, 0.8);
+    }
+
+    .option-item.selected {
+      background: rgba(30, 136, 229, 0.15);
+      border-color: var(--primary);
+      box-shadow: 0 5px 15px rgba(30, 136, 229, 0.2);
+    }
+
+    .option-item input {
+      display: none;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      cursor: pointer;
+      font-weight: 500;
+      color: var(--light);
+    }
+
+    .light-mode .option-label {
+      color: #333;
+    }
+
+    .checkmark {
+      width: 22px;
+      height: 22px;
+      border: 2px solid var(--primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+    .option-item.selected .checkmark {
+      background: var(--primary);
+    }
+
+    .checkmark::after {
+      content: '✓';
+      color: white;
+      font-size: 0.8rem;
+      display: none;
+    }
+
+    .option-item.selected .checkmark::after {
+      display: block;
+    }
+
+    /* پیام‌های خطا */
+    .error-message {
+      color: var(--error);
+      font-size: 0.85rem;
+      margin-top: 0.3rem;
+      display: none;
+      padding-right: 0.5rem;
+      font-weight: 500;
+    }
+
+    /* دکمه‌ها */
+    .form-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2.5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    button[type="submit"] {
+      flex: 1;
+      background: var(--gradient);
+      color: white;
+      font-weight: 700;
+      padding: 1.2rem;
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      box-shadow: 0 6px 20px rgba(30, 136, 229, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    button[type="submit"]::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: 0.5s;
+    }
+
+    button[type="submit"]:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(30, 136, 229, 0.5);
+    }
+
+    button[type="submit"]:hover::before {
+      left: 100%;
+    }
+
+    button[type="submit"]:disabled {
+      background: var(--gray);
+      color: var(--light-gray);
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .light-mode button[type="submit"]:disabled {
+      background: #ccc;
+      color: #666;
+    }
+
+    .reset-btn {
+      background: transparent;
+      color: var(--light-gray);
+      border: 2px solid var(--light-gray);
+      padding: 1.2rem 2rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+
+    .reset-btn:hover {
+      background: var(--light-gray);
+      color: var(--dark);
+    }
+
+    .light-mode .reset-btn {
+      color: #666;
+      border-color: #666;
+    }
+
+    .light-mode .reset-btn:hover {
+      background: #666;
+      color: white;
+    }
+
+    /* فوتر */
+    .footer {
+      text-align: center;
+      margin-top: 2.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--light-gray);
+      font-size: 0.9rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .light-mode .footer {
+      color: #666;
+      border-top: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .footer a {
+      color: var(--primary);
+      text-decoration: none;
+      transition: var(--transition);
+      font-weight: 600;
+    }
+
+    .light-mode .footer a {
+      color: var(--primary-dark);
+    }
+
+    .footer a:hover {
+      text-decoration: underline;
+      color: var(--secondary);
+    }
+
+    /* انیمیشن‌ها */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-box {
+      animation: fadeInUp 0.8s ease-out forwards;
+    }
+
+    .form-section {
+      animation: fadeInUp 0.5s ease-out forwards;
+      opacity: 0;
+    }
+
+    .form-section:nth-child(1) { animation-delay: 0.1s; }
+    .form-section:nth-child(2) { animation-delay: 0.2s; }
+    .form-section:nth-child(3) { animation-delay: 0.3s; }
+    .form-section:nth-child(4) { animation-delay: 0.4s; }
+    .form-section:nth-child(5) { animation-delay: 0.5s; }
+
+    /* اسکرول بار سفارشی */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--darker);
+    }
+
+    .light-mode ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--gradient);
+      border-radius: 5px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--primary-dark);
+    }
+
+    /* نتایج */
+    .result-container {
+      display: none;
+      text-align: center;
+      padding: 3rem 2rem;
+      background: rgba(15, 25, 45, 0.95);
+      border-radius: var(--radius);
+      margin-top: 2rem;
+      border: 2px solid rgba(30, 136, 229, 0.5);
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .light-mode .result-container {
+      background: rgba(255, 255, 255, 0.98);
+      border: 2px solid rgba(30, 136, 229, 0.7);
+    }
+
+    .result-container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, rgba(30, 136, 229, 0.1) 0%, transparent 70%);
+      z-index: 0;
+    }
+
+    .result-logo {
+      width: 100px;
+      height: 100px;
+      background: var(--gradient);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      color: white;
+      margin: 0 auto 1.5rem;
+      box-shadow: 0 10px 30px rgba(30, 136, 229, 0.4);
+      animation: pulse 2s infinite;
+      position: relative;
+      z-index: 1;
+    }
+
+    .score-display {
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: var(--primary);
+      margin: 1.5rem 0;
+      text-shadow: 0 2px 10px rgba(30, 136, 229, 0.3);
+      position: relative;
+      z-index: 1;
+    }
+
+    .light-mode .score-display {
+      color: var(--primary-dark);
+    }
+
+    .progress-container {
+      margin: 2rem 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+      color: var(--light-gray);
+    }
+
+    .light-mode .progress-label {
+      color: #666;
+    }
+
+    .progress-bar {
+      height: 25px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .light-mode .progress-bar {
+      background: rgba(0, 0, 0, 0.1);
+      border: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--gradient);
+      border-radius: 12px;
+      width: 0%;
+      transition: width 1.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-fill::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      animation: shimmer 2s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .result-message {
+      margin: 2rem 0;
+      font-size: 1.2rem;
+      line-height: 1.8;
+      color: var(--light);
+      position: relative;
+      z-index: 1;
+      background: rgba(30, 40, 60, 0.5);
+      padding: 1.5rem;
+      border-radius: var(--radius-sm);
+      border-right: 4px solid var(--primary);
+    }
+
+    .light-mode .result-message {
+      color: #333;
+      background: rgba(240, 245, 255, 0.8);
+    }
+
+    .result-details {
+      text-align: right;
+      margin: 1.5rem 0;
+      padding: 1rem;
+      background: rgba(30, 40, 60, 0.3);
+      border-radius: var(--radius-sm);
+      border-right: 3px solid var(--secondary);
+    }
+
+    .light-mode .result-details {
+      background: rgba(240, 245, 255, 0.6);
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      margin-top: 2rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .back-button {
+      background: transparent;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+      padding: 0.8rem 2rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+
+    .back-button:hover {
+      background: var(--primary);
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(30, 136, 229, 0.3);
+    }
+
+    .light-mode .back-button {
+      color: var(--primary-dark);
+      border-color: var(--primary-dark);
+    }
+
+    .light-mode .back-button:hover {
+      background: var(--primary-dark);
+      color: white;
+    }
+
+    .new-form-button {
+      background: var(--gradient-secondary);
+      color: white;
+      border: none;
+      padding: 0.8rem 2rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+
+    .new-form-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(255, 87, 34, 0.3);
+    }
+
+    /* توضیحات فینگیلیش */
+    .finglish-hint {
+      display: inline-block;
+      background: rgba(255, 87, 34, 0.1);
+      color: var(--secondary);
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      margin-right: 0.5rem;
+      border: 1px solid rgba(255, 87, 34, 0.3);
+    }
+
+    /* نوتیفیکیشن */
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 1rem 1.5rem;
+      border-radius: var(--radius-sm);
+      color: white;
+      font-weight: 600;
+      z-index: 1000;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      transform: translateX(120%);
+      transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    .notification.show {
+      transform: translateX(0);
+    }
+
+    .notification.success {
+      background: var(--success);
+      border-left: 5px solid #2E7D32;
+    }
+
+    .notification.error {
+      background: var(--error);
+      border-left: 5px solid #C62828;
+    }
+
+    .notification.warning {
+      background: var(--warning);
+      border-left: 5px solid #EF6C00;
+    }
+
+    .notification.info {
+      background: var(--primary);
+      border-left: 5px solid var(--primary-dark);
+    }
+  </style>
+</head>
+<body>
+  <div class="notification" id="notification">
+    <i class="fas fa-info-circle"></i>
+    <span id="notificationText">پیام نوتیفیکیشن</span>
+  </div>
+
+  <button class="theme-toggle" id="themeToggle">
+    <i class="fas fa-moon"></i>
+  </button>
+
+  <div class="container">
+    <div class="form-box">
+      <div class="header">
+        <div class="logo-container">
+          <div class="logo">
+            <i class="fas fa-shield-alt"></i>
+          </div>
+          <div class="badge">LSPD</div>
+        </div>
+        <div>
+          <h1>فرم درخواست عضویت در LSPD</h1>
+          <p class="subtitle">Los Santos Police Department - سرور Medusa</p>
+          <p class="subtitle">کلیه اطلاعات به صورت محرمانه نگهداری می‌شود</p>
+        </div>
+      </div>
+
+      <form id="lspdForm">
+        <!-- بخش اطلاعات شخصی -->
+        <div class="form-section">
+          <h2 class="section-title"><i class="fas fa-user"></i> اطلاعات شخصی</h2>
+          
+          <div class="row">
+            <div class="form-group">
+              <label for="fullname" class="required"><i class="fas fa-signature"></i> نام و نام خانوادگی</label>
+              <div class="input-with-icon">
+                <i class="fas fa-user"></i>
+                <input id="fullname" name="fullname" type="text" placeholder="مثال: علی محمدی" required>
+              </div>
+              <div class="error-message" id="fullnameError">لطفاً نام کامل خود را وارد کنید</div>
+            </div>
+            
+            <div class="form-group">
+              <label for="discordId" class="required"><i class="fab fa-discord"></i> آیدی دیسکورد</label>
+              <div class="input-with-icon">
+                <i class="fab fa-discord"></i>
+                <input id="discordId" name="discordId" type="text" placeholder="مثال: ali#1234" required>
+              </div>
+              <div class="error-message" id="discordIdError">لطفاً آیدی دیسکورد خود را وارد کنید</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <div class="form-group">
+              <label for="age" class="required"><i class="fas fa-birthday-cake"></i> سن</label>
+              <div class="input-with-icon">
+                <i class="fas fa-calendar-alt"></i>
+                <input id="age" name="age" type="number" min="16" max="60" placeholder="مثال: 22" required>
+              </div>
+              <div class="error-message" id="ageError">سن باید بین ۱۶ تا ۶۰ سال باشد</div>
+            </div>
+            
+            <div class="form-group">
+              <label for="country" class="required"><i class="fas fa-globe"></i> کشور محل سکونت</label>
+              <div class="input-with-icon">
+                <i class="fas fa-flag"></i>
+                <select id="country" name="country" required>
+                  <option value="">انتخاب کشور...</option>
+                  <option value="iran">ایران</option>
+                  <option value="other">سایر کشورها</option>
+                </select>
+              </div>
+              <div class="error-message" id="countryError">لطفاً کشور خود را انتخاب کنید</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- بخش اطلاعات گیم -->
+        <div class="form-section">
+          <h2 class="section-title"><i class="fas fa-gamepad"></i> اطلاعات بازی</h2>
+          
+          <div class="form-group">
+            <label for="steamHex" class="required"><i class="fab fa-steam"></i> Steam HEX</label>
+            <div class="input-with-icon">
+              <i class="fas fa-code"></i>
+              <input id="steamHex" name="steamHex" type="text" placeholder="مثال: 110000100000000" required>
+            </div>
+            <p class="info-text"><span class="finglish-hint">Finglish:</span> baraye peyda kardan Steam HEX be site <a href="https://steamid.io/" target="_blank">steamid.io</a> moraje' konid.</p>
+            <div class="error-message" id="steamHexError">لطفاً Steam HEX معتبر وارد کنید</div>
+          </div>
+          
+          <div class="form-group">
+            <label for="playtime" class="required"><i class="fas fa-clock"></i> میانگین تایم پلی روزانه (ساعت)</label>
+            <div class="input-with-icon">
+              <i class="fas fa-hourglass-half"></i>
+              <input id="playtime" name="playtime" type="text" placeholder="مثال: 4-5 ساعت" required>
+            </div>
+            <p class="info-text"><span class="finglish-hint">Finglish:</span> miangin zaman bazi dar rooz ra vared konid.</p>
+            <div class="error-message" id="playtimeError">لطفاً تایم پلی خود را وارد کنید</div>
+          </div>
+          
+          <div class="form-group">
+            <label for="experience" class="required"><i class="fas fa-history"></i> سابقه در سرورهای Roleplay</label>
+            <div class="input-with-icon">
+              <i class="fas fa-briefcase"></i>
+              <textarea id="experience" name="experience" placeholder="سابقه خود در سرورهای RP دیگر را شرح دهید. در صورت نداشتن سابقه، 'ندارم' بنویسید." required></textarea>
+            </div>
+            <div class="character-count" id="experienceCount">0/500 کاراکتر</div>
+            <div class="error-message" id="experienceError">لطفاً سابقه خود را وارد کنید</div>
+          </div>
+        </div>
+
+        <!-- بخش مهارت‌ها -->
+        <div class="form-section">
+          <h2 class="section-title"><i class="fas fa-star"></i> مهارت‌ها و توانایی‌ها</h2>
+          
+          <div class="form-group">
+            <label for="englishLevel" class="required"><i class="fas fa-language"></i> سطح زبان انگلیسی</label>
+            <div class="options-group">
+              <div class="option-item" data-value="basic">
+                <label class="option-label">
+                  <div class="checkmark"></div>
+                  <span>مقدماتی <span class="finglish-hint">(Basic)</span></span>
+                </label>
+                <input type="radio" name="englishLevel" value="basic">
+              </div>
+              <div class="option-item" data-value="intermediate">
+                <label class="option-label">
+                  <div class="checkmark"></div>
+                  <span>متوسط <span class="finglish-hint">(Intermediate)</span></span>
+                </label>
+                <input type="radio" name="englishLevel" value="intermediate">
+              </div>
+              <div class="option-item" data-value="advanced">
+                <label class="option-label">
+                  <div class="checkmark"></div>
+                  <span>پیشرفته <span class="finglish-hint">(Advanced)</span></span>
+                </label>
+                <input type="radio" name="englishLevel" value="advanced">
+              </div>
+            </div>
+            <div class="error-message" id="englishLevelError">لطفاً سطح زبان خود را انتخاب کنید</div>
+          </div>
+          
+          <div class="form-group">
+            <label for="drivingSkill" class="required"><i class="fas fa-car"></i> مهارت رانندگی در بازی</label>
+            <div class="options-group">
+              <div class="option-item" data-value="poor">
+                <label class="option-label">
+                  <div class="checkmark"></div>
+                  <span>ضعیف</span>
+                </label>
+                <input type="radio" name="drivingSkill" value="poor">
+              </div>
+              <div class="option-item" data-value="average">
+                <label class="option-label">
+                  <div class="checkmark"></div>
+                  <span>متوسط</span>
+                </label>
+                <input type="radio" name="drivingSkill" value="average">
+              </div>
+              <div class="option-item" data-value="good">
+                <label class="option-label">
+                  <div class="checkmark"></div>
+                  <span>خوب</span>
+                </label>
+                <input type="radio" name="drivingSkill" value="good">
+              </div>
+              <div class="option-item" data-value="excellent">
+                <label class="option-label">
+                  <div class="checkmark"></div>
+                  <span>عالی</span>
+                </label>
+                <input type="radio" name="drivingSkill" value="excellent">
+              </div>
+            </div>
+            <div class="error-message" id="drivingSkillError">لطفاً مهارت رانندگی خود را انتخاب کنید</div>
+          </div>
+          
+          <div class="form-group">
+            <label for="rpSkill" class="required"><i class="fas fa-theater-masks"></i> سطح Roleplay</label>
+            <div class="options-group">
+              <div class="option-item" data-value="beginner">
+                <label class="option-label">
+                  <div class="checkmark"></div>
+                  <span>تازه کار <span class="finglish-hint">(Beginner)</span></span>
+                </label>
+                <input type="radio" name="rpSkill" value="beginner">
+              </div>
+              <div class="option-item" data-value="intermediate">
+                <label class="option-label">
+                  <div class="checkmark"></div>
+                  <span>متوسط</span>
+                </label>
+                <input type="radio" name="rpSkill" value="intermediate">
+              </div>
+              <div class="option-item" data-value="advanced">
+                <label class="option-label">
+                  <div class="checkmark"></div>
+                  <span>پیشرفته <span class="finglish-hint">(Advanced)</span></span>
+                </label>
+                <input type="radio" name="rpSkill" value="advanced">
+              </div>
+              <div class="option-item" data-value="professional">
+                <label class="option-label">
+                  <div class="checkmark"></div>
+                  <span>حرفه‌ای <span class="finglish-hint">(Professional)</span></span>
+                </label>
+                <input type="radio" name="rpSkill" value="professional">
+              </div>
+            </div>
+            <div class="error-message" id="rpSkillError">لطفاً سطح RP خود را انتخاب کنید</div>
+          </div>
+        </div>
+
+        <!-- بخش انگیزه و تعهد -->
+        <div class="form-section">
+          <h2 class="section-title"><i class="fas fa-bullseye"></i> انگیزه و تعهد</h2>
+          
+          <div class="form-group">
+            <label for="motivation" class="required"><i class="fas fa-fire"></i> دلیل تمایل به عضویت در LSPD</label>
+            <div class="input-with-icon">
+              <i class="fas fa-edit"></i>
+              <textarea id="motivation" name="motivation" placeholder="چرا می‌خواهید عضو LSPD شوید؟ چه چیزی شما را برای این نقش مناسب می‌کند؟" required></textarea>
+            </div>
+            <div class="character-count" id="motivationCount">0/300 کاراکتر</div>
+            <div class="error-message" id="motivationError">لطفاً دلیل خود را توضیح دهید</div>
+          </div>
+          
+          <div class="form-group">
+            <label for="availability" class="required"><i class="fas fa-calendar-check"></i> زمان‌های در دسترس برای فعالیت</label>
+            <div class="input-with-icon">
+              <i class="fas fa-clock"></i>
+              <input id="availability" name="availability" type="text" placeholder="مثال: عصرها 8 تا 12، آخر هفته‌ها" required>
+            </div>
+            <p class="info-text"><span class="finglish-hint">Finglish:</span> zaman haye ke mitavanid dar server fa'al bashid ra vared konid.</p>
+            <div class="error-message" id="availabilityError">لطفاً زمان‌های در دسترس خود را وارد کنید</div>
+          </div>
+          
+          <div class="form-group">
+            <label class="required"><i class="fas fa-handshake"></i> آیا با قوانین LSPD آشنا هستید؟</label>
+            <div class="options-group">
+              <div class="option-item" data-value="yes">
+                <label class="option-label">
+                  <div class="checkmark"></div>
+                  <span>بله، کامل مطالعه کردم</span>
+                </label>
+                <input type="radio" name="rulesKnowledge" value="yes">
+              </div>
+              <div class="option-item" data-value="partial">
+                <label class="option-label">
+                  <div class="checkmark"></div>
+                  <span>تا حدودی</span>
+                </label>
+                <input type="radio" name="rulesKnowledge" value="partial">
+              </div>
+              <div class="option-item" data-value="no">
+                <label class="option-label">
+                  <div class="checkmark"></div>
+                  <span>خیر، نیاز به مطالعه دارم</span>
+                </label>
+                <input type="radio" name="rulesKnowledge" value="no">
+              </div>
+            </div>
+            <div class="error-message" id="rulesKnowledgeError">لطفاً یک گزینه انتخاب کنید</div>
+          </div>
+        </div>
+
+        <!-- بخش سوالات اضافی -->
+        <div class="form-section">
+          <h2 class="section-title"><i class="fas fa-question-circle"></i> سوالات اضافی</h2>
+          
+          <div class="form-group">
+            <label for="emergencyRole"><i class="fas fa-ambulance"></i> آیا سابقه فعالیت در سازمان‌های امدادی (EMS/FD) را دارید؟</label>
+            <div class="input-with-icon">
+              <i class="fas fa-plus-circle"></i>
+              <textarea id="emergencyRole" name="emergencyRole" placeholder="در صورت داشتن سابقه، شرح دهید"></textarea>
+            </div>
+            <div class="character-count" id="emergencyRoleCount">0/200 کاراکتر</div>
+          </div>
+          
+          <div class="form-group">
+            <label for="additionalInfo"><i class="fas fa-info-circle"></i> اطلاعات اضافی / توضیحات</label>
+            <div class="input-with-icon">
+              <i class="fas fa-sticky-note"></i>
+              <textarea id="additionalInfo" name="additionalInfo" placeholder="هر اطلاعات دیگری که فکر می‌کنید مرتبط است"></textarea>
+            </div>
+            <div class="character-count" id="additionalInfoCount">0/300 کاراکتر</div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="submitBtn">
+            <span id="submitText">ارسال درخواست عضویت</span>
+            <span id="submitIcon"><i class="fas fa-paper-plane"></i></span>
+          </button>
+          <button type="button" class="reset-btn" id="resetBtn">
+            <i class="fas fa-redo"></i> پاک کردن فرم
+          </button>
+        </div>
+        
+        <div class="footer">
+          <p><i class="fas fa-exclamation-triangle"></i> پس از ارسال فرم، لطفاً در دیسکورد سرور منتظر پاسخ باشید.</p>
+          <p>لینک دیسکورد سرور Medusa: <a href="https://discord.gg/medusa" target="_blank">https://discord.gg/medusa</a></p>
+          <p>© 2023 LSPD - Los Santos Police Department | Medusa Roleplay Server</p>
+        </div>
+      </form>
+
+      <!-- بخش نتایج -->
+      <div class="result-container" id="resultContainer">
+        <div class="result-logo">
+          <i class="fas fa-check"></i>
+        </div>
+        <h2>درخواست شما با موفقیت ثبت شد!</h2>
+        
+        <div class="score-display" id="scoreDisplay">امتیاز: 0/100</div>
+        
+        <div class="progress-container">
+          <div class="progress-label">
+            <span>احتمال پذیرش</span>
+            <span id="progressPercent">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+        
+        <div class="result-message" id="resultMessage"></div>
+        
+        <div class="result-details" id="resultDetails"></div>
+        
+        <div class="result-actions">
+          <button class="back-button" id="backButton">
+            <i class="fas fa-arrow-right"></i> بازگشت به فرم
+          </button>
+          <button class="new-form-button" id="newFormButton">
+            <i class="fas fa-plus"></i> فرم جدید
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // تعریف متغیرهای اصلی
+    const form = document.getElementById('lspdForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const submitText = document.getElementById('submitText');
+    const submitIcon = document.getElementById('submitIcon');
+    const themeToggle = document.getElementById('themeToggle');
+    const resetBtn = document.getElementById('resetBtn');
+    const resultContainer = document.getElementById('resultContainer');
+    const scoreDisplay = document.getElementById('scoreDisplay');
+    const progressFill = document.getElementById('progressFill');
+    const progressPercent = document.getElementById('progressPercent');
+    const resultMessage = document.getElementById('resultMessage');
+    const resultDetails = document.getElementById('resultDetails');
+    const backButton = document.getElementById('backButton');
+    const newFormButton = document.getElementById('newFormButton');
+    const notification = document.getElementById('notification');
+    const notificationText = document.getElementById('notificationText');
+    
+    // ذخیره موقت داده‌ها
+    const STORAGE_KEY = 'lspd_medusa_form';
+    
+    // وب‌هوک دیسکورد - جایگزین با لینک وب‌هوک خودتان
+    const DISCORD_WEBHOOK = 'https://discord.com/api/webhooks/1445734229538246767/B3Wjy7drbotXpdNGSOtnUgAB9uu4q6w5yBBoOSwYxErj1573PKcf9-rwC0blfOdBQVSH';
+    
+    let isSubmitting = false;
+
+    // نمایش نوتیفیکیشن
+    function showNotification(message, type = 'info', duration = 4000) {
+      notificationText.textContent = message;
+      notification.className = 'notification';
+      notification.classList.add(type, 'show');
+      
+      setTimeout(() => {
+        notification.classList.remove('show');
+      }, duration);
+    }
+
+    // تغییر تم صفحه
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('light-mode');
+      if (document.body.classList.contains('light-mode')) {
+        themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+        localStorage.setItem('lspd_theme', 'light');
+        showNotification('تم روشن فعال شد', 'info');
+      } else {
+        themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+        localStorage.setItem('lspd_theme', 'dark');
+        showNotification('تم تاریک فعال شد', 'info');
+      }
+    });
+
+    // بارگذاری تم ذخیره شده
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = localStorage.getItem('lspd_theme');
+      if (savedTheme === 'light') {
+        document.body.classList.add('light-mode');
+        themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+      }
+      
+      // بارگذاری داده‌های ذخیره شده
+      const savedData = localStorage.getItem(STORAGE_KEY);
+      if (savedData) {
+        const data = JSON.parse(savedData);
+        Object.keys(data).forEach(key => {
+          const element = form.elements[key];
+          if (element) {
+            if (element.type === 'radio') {
+              const radioToCheck = form.querySelector(`input[name="${key}"][value="${data[key]}"]`);
+              if (radioToCheck) {
+                radioToCheck.checked = true;
+                radioToCheck.closest('.option-item').classList.add('selected');
+              }
+            } else {
+              element.value = data[key];
+            }
+          }
+        });
+        
+        // به‌روزرسانی شمارنده کاراکترها
+        updateCharacterCount('experience', 'experienceCount', 500);
+        updateCharacterCount('motivation', 'motivationCount', 300);
+        updateCharacterCount('emergencyRole', 'emergencyRoleCount', 200);
+        updateCharacterCount('additionalInfo', 'additionalInfoCount', 300);
+      }
+      
+      // تنظیم رویداد برای گزینه‌های رادیویی
+      setupRadioButtons();
+    });
+
+    // تنظیم رویداد برای گزینه‌های رادیویی
+    function setupRadioButtons() {
+      const optionItems = document.querySelectorAll('.option-item');
+      optionItems.forEach(item => {
+        item.addEventListener('click', () => {
+          const radio = item.querySelector('input[type="radio"]');
+          if (radio) {
+            // حذف انتخاب از همه گزینه‌های هم‌نام
+            const name = radio.name;
+            document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+              r.checked = false;
+              r.closest('.option-item').classList.remove('selected');
+            });
+            
+            // انتخاب گزینه کلیک شده
+            radio.checked = true;
+            item.classList.add('selected');
+            
+            // ذخیره در localStorage
+            saveFormData();
+          }
+        });
+      });
+    }
+
+    // به‌روزرسانی شمارنده کاراکتر
+    function updateCharacterCount(textareaId, countId, maxLength) {
+      const textarea = document.getElementById(textareaId);
+      const count = document.getElementById(countId);
+      
+      if (textarea && count) {
+        const currentLength = textarea.value.length;
+        count.textContent = `${currentLength}/${maxLength} کاراکتر`;
+        
+        if (currentLength > maxLength) {
+          count.style.color = 'var(--error)';
+        } else if (currentLength > maxLength * 0.8) {
+          count.style.color = 'var(--warning)';
+        } else {
+          count.style.color = '';
+        }
+      }
+    }
+
+    // تنظیم رویداد برای شمارنده کاراکترها
+    document.getElementById('experience').addEventListener('input', () => {
+      updateCharacterCount('experience', 'experienceCount', 500);
+      saveFormData();
+    });
+    
+    document.getElementById('motivation').addEventListener('input', () => {
+      updateCharacterCount('motivation', 'motivationCount', 300);
+      saveFormData();
+    });
+    
+    document.getElementById('emergencyRole').addEventListener('input', () => {
+      updateCharacterCount('emergencyRole', 'emergencyRoleCount', 200);
+      saveFormData();
+    });
+    
+    document.getElementById('additionalInfo').addEventListener('input', () => {
+      updateCharacterCount('additionalInfo', 'additionalInfoCount', 300);
+      saveFormData();
+    });
+
+    // ذخیره موقت داده‌های فرم
+    function saveFormData() {
+      const data = {};
+      Array.from(form.elements).forEach(el => {
+        if (el.name && el.type !== 'submit' && el.type !== 'button') {
+          if (el.type === 'radio') {
+            if (el.checked) data[el.name] = el.value;
+          } else {
+            data[el.name] = el.value;
+          }
+        }
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    // رویداد input برای ذخیره داده‌ها
+    form.addEventListener('input', saveFormData);
+
+    // پاک کردن فرم
+    resetBtn.addEventListener('click', () => {
+      if (confirm('آیا از پاک کردن تمام اطلاعات فرم مطمئن هستید؟')) {
+        form.reset();
+        localStorage.removeItem(STORAGE_KEY);
+        
+        // حذف انتخاب گزینه‌های رادیویی
+        document.querySelectorAll('.option-item').forEach(item => {
+          item.classList.remove('selected');
+        });
+        
+        // بازنشانی شمارنده‌ها
+        updateCharacterCount('experience', 'experienceCount', 500);
+        updateCharacterCount('motivation', 'motivationCount', 300);
+        updateCharacterCount('emergencyRole', 'emergencyRoleCount', 200);
+        updateCharacterCount('additionalInfo', 'additionalInfoCount', 300);
+        
+        showNotification('فرم با موفقیت پاک شد', 'success');
+      }
+    });
+
+    // اعتبارسنجی فیلدها
+    function validateField(field, errorElement) {
+      if (!field.value.trim()) {
+        errorElement.style.display = 'block';
+        field.style.borderColor = 'var(--error)';
+        return false;
+      } else {
+        errorElement.style.display = 'none';
+        field.style.borderColor = '';
+        return true;
+      }
+    }
+
+    // اعتبارسنجی فیلدهای رادیویی
+    function validateRadioField(name, errorElement) {
+      const selected = form.querySelector(`input[name="${name}"]:checked`);
+      if (!selected) {
+        errorElement.style.display = 'block';
+        return false;
+      } else {
+        errorElement.style.display = 'none';
+        return true;
+      }
+    }
+
+    // اعتبارسنجی سن
+    function validateAge() {
+      const age = document.getElementById('age');
+      const error = document.getElementById('ageError');
+      
+      if (!age.value || age.value < 16 || age.value > 60) {
+        error.style.display = 'block';
+        age.style.borderColor = 'var(--error)';
+        return false;
+      } else {
+        error.style.display = 'none';
+        age.style.borderColor = '';
+        return true;
+      }
+    }
+
+    // محاسبه امتیاز
+    function calculateScore(data) {
+      let score = 0;
+      let details = [];
+      
+      // امتیاز سن (حداکثر 15)
+      if (data.age >= 18 && data.age <= 35) {
+        score += 15;
+        details.push('سن مناسب (+15 امتیاز)');
+      } else if (data.age >= 16 && data.age < 18) {
+        score += 10;
+        details.push('سن پایین (+10 امتیاز)');
+      } else if (data.age > 35 && data.age <= 45) {
+        score += 12;
+        details.push('سن مناسب (+12 امتیاز)');
+      } else {
+        score += 8;
+        details.push('سن خارج از محدوده ایده‌آل (+8 امتیاز)');
+      }
+      
+      // امتیاز تایم پلی (حداکثر 20)
+      const playtime = parseInt(data.playtime) || 0;
+      if (playtime >= 5) {
+        score += 20;
+        details.push('تایم پلی عالی (+20 امتیاز)');
+      } else if (playtime >= 3) {
+        score += 15;
+        details.push('تایم پلی خوب (+15 امتیاز)');
+      } else if (playtime >= 2) {
+        score += 10;
+        details.push('تایم پلی متوسط (+10 امتیاز)');
+      } else {
+        score += 5;
+        details.push('تایم پلی کم (+5 امتیاز)');
+      }
+      
+      // امتیاز سابقه (حداکثر 25)
+      if (data.experience.toLowerCase() !== 'ندارم' && data.experience.trim() !== '') {
+        if (data.experience.toLowerCase().includes('lspd') || data.experience.toLowerCase().includes('پلیس')) {
+          score += 25;
+          details.push('سابقه در LSPD/پلیس (+25 امتیاز)');
+        } else if (data.experience.length > 50) {
+          score += 20;
+          details.push('سابقه خوب در RP (+20 امتیاز)');
+        } else {
+          score += 15;
+          details.push('سابقه RP (+15 امتیاز)');
+        }
+      } else {
+        score += 5;
+        details.push('بدون سابقه (+5 امتیاز)');
+      }
+      
+      // امتیاز زبان انگلیسی (حداکثر 15)
+      if (data.englishLevel === 'advanced') {
+        score += 15;
+        details.push('زبان انگلیسی پیشرفته (+15 امتیاز)');
+      } else if (data.englishLevel === 'intermediate') {
+        score += 10;
+        details.push('زبان انگلیسی متوسط (+10 امتیاز)');
+      } else {
+        score += 5;
+        details.push('زبان انگلیسی مقدماتی (+5 امتیاز)');
+      }
+      
+      // امتیاز مهارت رانندگی (حداکثر 10)
+      if (data.drivingSkill === 'excellent' || data.drivingSkill === 'good') {
+        score += 10;
+        details.push('مهارت رانندگی خوب (+10 امتیاز)');
+      } else if (data.drivingSkill === 'average') {
+        score += 7;
+        details.push('مهارت رانندگی متوسط (+7 امتیاز)');
+      } else {
+        score += 3;
+        details.push('مهارت رانندگی ضعیف (+3 امتیاز)');
+      }
+      
+      // امتیاز سطح RP (حداکثر 15)
+      if (data.rpSkill === 'professional') {
+        score += 15;
+        details.push('سطح RP حرفه‌ای (+15 امتیاز)');
+      } else if (data.rpSkill === 'advanced') {
+        score += 12;
+        details.push('سطح RP پیشرفته (+12 امتیاز)');
+      } else if (data.rpSkill === 'intermediate') {
+        score += 8;
+        details.push('سطح RP متوسط (+8 امتیاز)');
+      } else {
+        score += 4;
+        details.push('سطح RP مبتدی (+4 امتیاز)');
+      }
+      
+      return { score, details };
+    }
+
+    // تولید پیام نتیجه
+    function generateResultMessage(score) {
+      if (score >= 85) {
+        return "تبریک! درخواست شما عالی است و شانس بسیار بالایی برای پذیرش دارید. احتمالاً به مصاحبه دعوت خواهید شد.";
+      } else if (score >= 70) {
+        return "درخواست شما خوب است و شانس مناسبی برای پذیرش دارید. ممکن است برای مصاحبه دعوت شوید.";
+      } else if (score >= 55) {
+        return "درخواست شما قابل قبول است. شانس پذیرش متوسطی دارید. پیشنهاد می‌کنید مهارت‌های خود را بهبود بخشید.";
+      } else if (score >= 40) {
+        return "درخواست شما نیاز به بهبود دارد. شانس پذیرش پایینی دارید. پیشنهاد می‌کنید قبل از اقدام مجدد، تجربه و دانش خود را افزایش دهید.";
+      } else {
+        return "درخواست شما ضعیف است. احتمال پذیرش بسیار پایین است. پیشنهاد می‌کنید ابتدا تجربه کافی در سرورهای RP کسب کنید.";
+      }
+    }
+
+    // ارسال فرم
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      // اعتبارسنجی تمام فیلدها
+      const fullnameValid = validateField(document.getElementById('fullname'), document.getElementById('fullnameError'));
+      const discordIdValid = validateField(document.getElementById('discordId'), document.getElementById('discordIdError'));
+      const ageValid = validateAge();
+      const countryValid = validateField(document.getElementById('country'), document.getElementById('countryError'));
+      const steamHexValid = validateField(document.getElementById('steamHex'), document.getElementById('steamHexError'));
+      const playtimeValid = validateField(document.getElementById('playtime'), document.getElementById('playtimeError'));
+      const experienceValid = validateField(document.getElementById('experience'), document.getElementById('experienceError'));
+      const englishLevelValid = validateRadioField('englishLevel', document.getElementById('englishLevelError'));
+      const drivingSkillValid = validateRadioField('drivingSkill', document.getElementById('drivingSkillError'));
+      const rpSkillValid = validateRadioField('rpSkill', document.getElementById('rpSkillError'));
+      const motivationValid = validateField(document.getElementById('motivation'), document.getElementById('motivationError'));
+      const availabilityValid = validateField(document.getElementById('availability'), document.getElementById('availabilityError'));
+      const rulesKnowledgeValid = validateRadioField('rulesKnowledge', document.getElementById('rulesKnowledgeError'));
+      
+      if (!fullnameValid || !discordIdValid || !ageValid || !countryValid || !steamHexValid || 
+          !playtimeValid || !experienceValid || !englishLevelValid || !drivingSkillValid || 
+          !rpSkillValid || !motivationValid || !availabilityValid || !rulesKnowledgeValid) {
+        // اسکرول به اولین فیلد دارای خطا
+        const firstError = document.querySelector('.error-message[style*="block"]');
+        if (firstError) {
+          firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        showNotification('لطفاً تمام فیلدهای ضروری را پر کنید', 'error');
+        return;
+      }
+      
+      if (isSubmitting) return;
+      isSubmitting = true;
+      submitBtn.disabled = true;
+      submitText.textContent = 'در حال ارسال...';
+      submitIcon.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+      try {
+        // جمع‌آوری داده‌های فرم
+        const data = {};
+        Array.from(form.elements).forEach(el => {
+          if (el.name && el.type !== 'submit' && el.type !== 'button') {
+            if (el.type === 'radio') {
+              if (el.checked) data[el.name] = el.value;
+            } else {
+              data[el.name] = el.value;
+            }
+          }
+        });
+
+        // محاسبه امتیاز
+        const { score, details } = calculateScore(data);
+        const message = generateResultMessage(score);
+        const acceptanceProbability = Math.min(score, 95); // حداکثر 95%
+
+        // ساخت پیام برای دیسکورد
+        const discordMessage = {
+          content: `📋 **درخواست جدید LSPD - سرور Medusa**\n` +
+                   `👤 **نام:** ${data.fullname}\n` +
+                   `🆔 **دیسکورد:** ${data.discordId}\n` +
+                   `🎂 **سن:** ${data.age}\n` +
+                   `🌍 **کشور:** ${data.country === 'iran' ? 'ایران' : 'سایر'}\n` +
+                   `🎮 **Steam HEX:** ${data.steamHex}\n` +
+                   `⏰ **تایم پلی:** ${data.playtime}\n` +
+                   `📊 **امتیاز:** ${score}/100\n` +
+                   `📅 **زمان ثبت:** ${new Date().toLocaleString('fa-IR')}\n` +
+                   `\nبرای مشاهده جزئیات کامل، لطفاً بررسی کنید.`
+        };
+
+        // ارسال به دیسکورد
+        let discordSent = false;
+        if (DISCORD_WEBHOOK) {
+          try {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+            const response = await fetch(DISCORD_WEBHOOK, {
+              method: 'POST',
+              headers: { 
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify(discordMessage),
+              signal: controller.signal
+            });
+
+            clearTimeout(timeoutId);
+
+            if (response.ok) {
+              discordSent = true;
+              console.log('✅ پیام با موفقیت به دیسکورد ارسال شد');
+            } else {
+              console.warn('❌ خطا در ارسال به دیسکورد:', response.status);
+              showNotification('پیام به دیسکورد ارسال نشد، اما فرم ذخیره شد', 'warning');
+            }
+          } catch (err) {
+            console.warn('❌ خطای شبکه در ارسال به دیسکورد:', err);
+            showNotification('خطا در ارسال به دیسکورد، اما فرم ذخیره شد', 'warning');
+          }
+        }
+
+        // نمایش نتایج
+        scoreDisplay.textContent = `امتیاز: ${score}/100`;
+        progressPercent.textContent = `${acceptanceProbability}%`;
+        resultMessage.textContent = message;
+        
+        // نمایش جزئیات امتیازدهی
+        let detailsHTML = '<strong>جزئیات امتیازدهی:</strong><br>';
+        details.forEach(detail => {
+          detailsHTML += `• ${detail}<br>`;
+        });
+        detailsHTML += `<br><strong>وضعیت ارسال دیسکورد:</strong> ${discordSent ? '✅ ارسال شد' : '⚠️ ارسال نشد'}`;
+        resultDetails.innerHTML = detailsHTML;
+        
+        // پویش نوار پیشرفت
+        setTimeout(() => {
+          progressFill.style.width = `${acceptanceProbability}%`;
+        }, 100);
+        
+        // نمایش بخش نتایج
+        form.style.display = 'none';
+        resultContainer.style.display = 'block';
+        resultContainer.scrollIntoView({ behavior: 'smooth' });
+
+        // پاک کردن ذخیره موقت
+        localStorage.removeItem(STORAGE_KEY);
+
+        // نمایش نوتیفیکیشن موفقیت
+        showNotification(`درخواست شما با امتیاز ${score}/100 ثبت شد!`, 'success', 5000);
+
+      } catch (err) {
+        console.error('❌ خطا در پردازش فرم:', err);
+        submitText.textContent = 'خطا در ارسال';
+        submitIcon.innerHTML = '<i class="fas fa-exclamation-circle"></i>';
+        
+        showNotification('خطا در پردازش فرم. لطفاً دوباره تلاش کنید.', 'error');
+        
+      } finally {
+        setTimeout(() => {
+          isSubmitting = false;
+          submitBtn.disabled = false;
+          submitText.textContent = 'ارسال درخواست عضویت';
+          submitIcon.innerHTML = '<i class="fas fa-paper-plane"></i>';
+        }, 1500);
+      }
+    });
+
+    // بازگشت به فرم
+    backButton.addEventListener('click', () => {
+      resultContainer.style.display = 'none';
+      form.style.display = 'block';
+      progressFill.style.width = '0%';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // فرم جدید
+    newFormButton.addEventListener('click', () => {
+      if (confirm('آیا می‌خواهید فرم جدیدی را پر کنید؟ اطلاعات فعلی پاک خواهد شد.')) {
+        form.reset();
+        resultContainer.style.display = 'none';
+        form.style.display = 'block';
+        progressFill.style.width = '0%';
+        
+        // حذف انتخاب گزینه‌های رادیویی
+        document.querySelectorAll('.option-item').forEach(item => {
+          item.classList.remove('selected');
+        });
+        
+        // بازنشانی شمارنده‌ها
+        updateCharacterCount('experience', 'experienceCount', 500);
+        updateCharacterCount('motivation', 'motivationCount', 300);
+        updateCharacterCount('emergencyRole', 'emergencyRoleCount', 200);
+        updateCharacterCount('additionalInfo', 'additionalInfoCount', 300);
+        
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showNotification('فرم جدید آماده است', 'info');
+      }
+    });
+
+    // تست وب‌هوک دیسکورد (برای دیباگ)
+    window.testDiscordWebhook = async () => {
+      if (!DISCORD_WEBHOOK) {
+        alert('لینک وب‌هوک تنظیم نشده است');
+        return;
+      }
+      
+      const testMessage = {
+        content: "🔍 **تست وب‌هوک فرم LSPD**\n" +
+                 "این یک پیام تست از فرم درخواست عضویت LSPD است.\n" +
+                 "تاریخ: " + new Date().toLocaleString('fa-IR') + "\n" +
+                 "✅ اگر این پیام را می‌بینید، وب‌هوک فعال است."
+      };
+      
+      try {
+        const response = await fetch(DISCORD_WEBHOOK, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(testMessage)
+        });
+        
+        if (response.ok) {
+          showNotification('✅ وب‌هوک دیسکورد فعال است!', 'success');
+        } else {
+          showNotification('❌ وب‌هوک مشکل دارد', 'error');
+        }
+      } catch (error) {
+        showNotification('❌ خطای شبکه در تست وب‌هوک', 'error');
+      }
+    };
+
+    // برای تست وب‌هوک، این تابع را در کنسول اجرا کنید: testDiscordWebhook()
+<!-- ==================== ارتباط با FiveM NUI ==================== -->
+<script>
+// تابع‌های ارتباط با بازی FiveM
+function sendFormToGame(formData) {
+    // ارسال داده‌های فرم به اسکریپت Lua بازی
+    fetch('https://lspd_recruitment/submitForm', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            formData: formData
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            console.log('✅ فرم با موفقیت به بازی ارسال شد');
+            // نمایش پیام موفقیت در بازی
+            showGameNotification('درخواست شما ارسال شد!', 'success');
+        }
+    })
+    .catch(error => {
+        console.error('❌ خطا در ارسال:', error);
+        showGameNotification('خطا در ارسال فرم', 'error');
+    });
+}
+
+// بستن فرم از داخل بازی
+function closeFormFromGame() {
+    fetch('https://lspd_recruitment/closeForm', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({})
+    });
+}
+
+// دریافت پیام‌ها از بازی FiveM
+window.addEventListener('message', function(event) {
+    const action = event.data.action;
+    console.log('📨 پیام از بازی:', action);
+    
+    if (action === 'showForm') {
+        // نمایش فرم
+        document.body.style.display = 'block';
+        console.log('📋 فرم نمایش داده شد');
+        
+        // پر کردن خودکار اطلاعات بازیکن اگر داده‌ای ارسال شده
+        if (event.data.playerData) {
+            fillPlayerData(event.data.playerData);
+        }
+        
+    } else if (action === 'hideForm') {
+        // پنهان کردن فرم
+        document.body.style.display = 'none';
+        console.log('🚪 فرم بسته شد');
+        
+    } else if (action === 'fillPlayerData') {
+        // پر کردن اطلاعات بازیکن
+        fillPlayerData(event.data);
+    }
+});
+
+// پر کردن خودکار اطلاعات بازیکن
+function fillPlayerData(playerData) {
+    console.log('👤 اطلاعات بازیکن:', playerData);
+    
+    // اگر می‌خواهید برخی فیلدها به صورت خودکار پر شوند، اینجا کدش را بنویسید
+    // مثال:
+    // if (playerData.discord && document.getElementById('discordId')) {
+    //     document.getElementById('discordId').value = playerData.discord;
+    // }
+    // if (playerData.steamHex && document.getElementById('steamHex')) {
+    //     document.getElementById('steamHex').value = playerData.steamHex;
+    // }
+}
+
+// نمایش نوتیفیکیشن در بازی
+function showGameNotification(message, type) {
+    // ارسال درخواست برای نمایش نوتیفیکیشن در بازی
+    fetch('https://lspd_recruitment/showNotification', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            message: message,
+            type: type
+        })
+    });
+}
+
+// اصلاح تابع ارسال فرم اصلی برای سازگاری با بازی
+document.addEventListener('DOMContentLoaded', function() {
+    const originalForm = document.getElementById('lspdForm');
+    
+    if (!originalForm) {
+        console.warn('⚠️ فرم با id="lspdForm" پیدا نشد!');
+        return;
+    }
+    
+    console.log('✅ فرم اصلی پیدا شد');
+    
+    // ذخیره تابع ارسال اصلی
+    const originalSubmitHandler = originalForm.onsubmit;
+    
+    // جایگزینی تابع ارسال
+    originalForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        console.log('🚀 شروع ارسال فرم...');
+        
+        // اعتبارسنجی فرم
+        if (typeof validateForm === 'function') {
+            if (!validateForm()) {
+                console.log('❌ اعتبارسنجی فرم ناموفق بود');
+                return;
+            }
+        }
+        
+        // جمع‌آوری داده‌های فرم
+        const formData = {};
+        const formElements = this.elements;
+        
+        for (let i = 0; i < formElements.length; i++) {
+            const element = formElements[i];
+            if (element.name && element.type !== 'submit' && element.type !== 'button') {
+                if (element.type === 'radio') {
+                    if (element.checked) {
+                        formData[element.name] = element.value;
+                        console.log(`📻 ${element.name}: ${element.value}`);
+                    }
+                } else if (element.type === 'checkbox') {
+                    formData[element.name] = element.checked;
+                    console.log(`☑️ ${element.name}: ${element.checked}`);
+                } else {
+                    formData[element.name] = element.value;
+                    console.log(`📝 ${element.name}: ${element.value}`);
+                }
+            }
+        }
+        
+        // محاسبه امتیاز (اگر تابع وجود دارد)
+        if (typeof calculateScore === 'function') {
+            try {
+                const score = calculateScore(formData);
+                formData.score = score;
+                console.log(`⭐ امتیاز محاسبه شده: ${score}/100`);
+            } catch (err) {
+                console.warn('⚠️ خطا در محاسبه امتیاز:', err);
+            }
+        }
+        
+        // ارسال به بازی FiveM
+        console.log('🎮 در حال ارسال به بازی...', formData);
+        sendFormToGame(formData);
+        
+        // اجرای کد اصلی فرم (اگر وجود دارد)
+        if (typeof originalSubmitHandler === 'function') {
+            try {
+                originalSubmitHandler.call(this, e);
+            } catch (err) {
+                console.warn('⚠️ خطا در اجرای کد اصلی:', err);
+            }
+        }
+        
+        // نمایش بخش نتایج (اگر وجود دارد)
+        const resultContainer = document.getElementById('resultContainer');
+        const formDisplay = document.getElementById('lspdForm');
+        
+        if (resultContainer && formDisplay) {
+            setTimeout(() => {
+                formDisplay.style.display = 'none';
+                resultContainer.style.display = 'block';
+                console.log('📊 نمایش نتایج');
+            }, 1000);
+        }
+        
+        return false;
+    });
+    
+    console.log('✅ تابع ارسال فرم به بازی اضافه شد');
+});
+
+// مدیریت کلید ESC برای بستن فرم
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' || e.keyCode === 27) {
+        console.log('⎋ کلید ESC زده شد');
+        closeFormFromGame();
+    }
+});
+
+// اضافه کردن event listener به دکمه‌های بستن
+document.addEventListener('DOMContentLoaded', function() {
+    // دکمه‌های بستن فرم
+    const closeButtons = ['backButton', 'closeBtn'];
+    
+    closeButtons.forEach(buttonId => {
+        const button = document.getElementById(buttonId);
+        if (button) {
+            button.addEventListener('click', function() {
+                console.log(`🖱️ دکمه ${buttonId} کلیک شد`);
+                closeFormFromGame();
+            });
+        }
+    });
+    
+    // کلاس‌های دکمه بستن
+    const closeClassButtons = document.querySelectorAll('.back-button, .btn-close');
+    closeClassButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            console.log('🖱️ دکمه بستن کلیک شد');
+            closeFormFromGame();
+        });
+    });
+    
+    console.log('✅ مدیریت رویدادهای بستن اضافه شد');
+});
+
+// تست اتصال
+console.log('🔌 اسکریپت ارتباط با FiveM بارگذاری شد');
+console.log('📱 منتظر دستور /formlspd در بازی...');
+</script>
+<!-- ==================== پایان کد FiveM ==================== -->
+</body>
+</html>
